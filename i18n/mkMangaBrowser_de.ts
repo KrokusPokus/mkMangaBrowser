@@ -55,13 +55,13 @@
 <context>
     <name>CMainWindow</name>
     <message>
-        <location filename="../src/MainWindow.cpp" line="143"/>
-        <location filename="../src/MainWindow.cpp" line="147"/>
+        <location filename="../src/MainWindow.cpp" line="144"/>
+        <location filename="../src/MainWindow.cpp" line="148"/>
         <source>Manga Browser</source>
         <translation>Manga Browser</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="148"/>
+        <location filename="../src/MainWindow.cpp" line="149"/>
         <source>No books found in
 	%1
 
@@ -76,158 +76,196 @@ Der Manga-Ordner muss pro Autor einen Unterordner enthalten, darin je einen Unte
 Anderen Ordner wählen?</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="155"/>
+        <location filename="../src/MainWindow.cpp" line="156"/>
         <source>Select the Manga folder</source>
         <translation>Manga-Ordner wählen</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="518"/>
+        <location filename="../src/MainWindow.cpp" line="519"/>
         <source>Group by</source>
         <translation>Gruppieren nach</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="385"/>
-        <location filename="../src/MainWindow.cpp" line="520"/>
-        <location filename="../src/MainWindow.cpp" line="529"/>
-        <location filename="../src/MainWindow.cpp" line="539"/>
+        <location filename="../src/MainWindow.cpp" line="386"/>
+        <location filename="../src/MainWindow.cpp" line="521"/>
+        <location filename="../src/MainWindow.cpp" line="530"/>
+        <location filename="../src/MainWindow.cpp" line="540"/>
         <source>Author</source>
         <translation>Autor</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="388"/>
-        <location filename="../src/MainWindow.cpp" line="520"/>
-        <location filename="../src/MainWindow.cpp" line="529"/>
-        <location filename="../src/MainWindow.cpp" line="540"/>
+        <location filename="../src/MainWindow.cpp" line="389"/>
+        <location filename="../src/MainWindow.cpp" line="521"/>
+        <location filename="../src/MainWindow.cpp" line="530"/>
+        <location filename="../src/MainWindow.cpp" line="541"/>
         <source>Type</source>
         <translation>Typ</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="386"/>
-        <location filename="../src/MainWindow.cpp" line="521"/>
-        <location filename="../src/MainWindow.cpp" line="528"/>
-        <location filename="../src/MainWindow.cpp" line="539"/>
+        <location filename="../src/MainWindow.cpp" line="387"/>
+        <location filename="../src/MainWindow.cpp" line="522"/>
+        <location filename="../src/MainWindow.cpp" line="529"/>
+        <location filename="../src/MainWindow.cpp" line="540"/>
         <source>Title</source>
         <translation>Titel</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="522"/>
+        <location filename="../src/MainWindow.cpp" line="523"/>
         <source>Date (Year)</source>
         <translation>Datum (Jahr)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="522"/>
+        <location filename="../src/MainWindow.cpp" line="523"/>
         <source>Date (Year/Month)</source>
         <translation>Datum (Jahr/Monat)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="527"/>
+        <location filename="../src/MainWindow.cpp" line="528"/>
         <source>Sort by</source>
         <translation>Sortieren nach</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="528"/>
-        <location filename="../src/MainWindow.cpp" line="541"/>
+        <location filename="../src/MainWindow.cpp" line="529"/>
+        <location filename="../src/MainWindow.cpp" line="542"/>
         <source>Date</source>
         <translation>Datum</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="533"/>
+        <location filename="../src/MainWindow.cpp" line="534"/>
         <source>Description</source>
         <translation>Beschriftung</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="384"/>
-        <location filename="../src/MainWindow.cpp" line="534"/>
+        <location filename="../src/MainWindow.cpp" line="385"/>
+        <location filename="../src/MainWindow.cpp" line="535"/>
         <source>None</source>
         <translation>Keine</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="371"/>
+        <location filename="../src/MainWindow.cpp" line="372"/>
         <source>%1 &quot;%2&quot;</source>
         <translation>%1 &quot;%2&quot;</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="371"/>
+        <location filename="../src/MainWindow.cpp" line="372"/>
         <source>Unspecified</source>
         <translation>Nicht angegeben</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="373"/>
+        <location filename="../src/MainWindow.cpp" line="374"/>
         <source>Text &quot;%1&quot;</source>
         <translation>Text &quot;%1&quot;</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="376"/>
+        <location filename="../src/MainWindow.cpp" line="377"/>
         <source>Manga Browser - All Books (%1 total)</source>
         <translation>Manga Browser - Alle Bücher (%1 gesamt)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="378"/>
+        <location filename="../src/MainWindow.cpp" line="379"/>
         <source>Manga Browser - %1 (%2 of %3 Books)</source>
         <translation>Manga Browser - %1 (%2 von %3 Büchern)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="387"/>
-        <location filename="../src/MainWindow.cpp" line="520"/>
-        <location filename="../src/MainWindow.cpp" line="529"/>
-        <location filename="../src/MainWindow.cpp" line="539"/>
+        <location filename="../src/MainWindow.cpp" line="388"/>
+        <location filename="../src/MainWindow.cpp" line="521"/>
+        <location filename="../src/MainWindow.cpp" line="530"/>
+        <location filename="../src/MainWindow.cpp" line="540"/>
         <source>Series</source>
         <translation>Serie</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="389"/>
+        <location filename="../src/MainWindow.cpp" line="390"/>
         <source>Year</source>
         <translation>Jahr</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="390"/>
+        <location filename="../src/MainWindow.cpp" line="391"/>
         <source>Year/Month</source>
         <translation>Jahr/Monat</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="555"/>
+        <location filename="../src/MainWindow.cpp" line="556"/>
         <source>Open</source>
         <translation>Öffnen</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="559"/>
+        <location filename="../src/MainWindow.cpp" line="560"/>
         <source>Chapters</source>
         <translation>Kapitel</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="565"/>
+        <location filename="../src/MainWindow.cpp" line="566"/>
         <source>Chapter %1</source>
         <translation>Kapitel %1</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="576"/>
+        <location filename="../src/MainWindow.cpp" line="577"/>
         <source>Edit Info</source>
         <translation>Info bearbeiten</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="576"/>
+        <location filename="../src/MainWindow.cpp" line="577"/>
         <source>Edit %1</source>
         <translation>%1 bearbeiten</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="580"/>
+        <location filename="../src/MainWindow.cpp" line="581"/>
         <source>Open Folder</source>
         <translation>Ordner öffnen</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="602"/>
+        <location filename="../src/MainWindow.cpp" line="585"/>
+        <source>Unpack to Folder</source>
+        <translation>Zu Ordner entpacken</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="585"/>
+        <source>Pack to CBZ</source>
+        <translation>Zu CBZ packen</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="607"/>
         <source>No images found in
 	&quot;%1&quot;</source>
         <translation>Keine Bilder gefunden in
 	&quot;%1&quot;</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="647"/>
+        <location filename="../src/MainWindow.cpp" line="659"/>
+        <source>Already exists:
+	&quot;%1&quot;</source>
+        <translation>Existiert bereits:
+	&quot;%1&quot;</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="669"/>
+        <source>Could not unpack
+	&quot;%1&quot;</source>
+        <translation>Entpacken fehlgeschlagen:
+	&quot;%1&quot;</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="669"/>
+        <source>Could not pack
+	&quot;%1&quot;</source>
+        <translation>Packen fehlgeschlagen:
+	&quot;%1&quot;</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="674"/>
+        <source>Could not move to the trash:
+	&quot;%1&quot;</source>
+        <translation>Konnte nicht in den Papierkorb verschoben werden:
+	&quot;%1&quot;</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="680"/>
         <source>Hotkeys</source>
         <translation>Tastenkürzel</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="648"/>
+        <location filename="../src/MainWindow.cpp" line="681"/>
         <source>Ctrl+E	Edit the info file of the book under the mouse
 Ctrl+G	Search on Google
 Ctrl+L	Open the folder of the book under the mouse

@@ -1,6 +1,7 @@
 #include "MainWindow.h"
 
 #include "BookGridView.h"
+#include "CbzArchive.h"
 #include "ThumbnailCache.h"
 
 #include <QActionGroup>
@@ -580,6 +581,10 @@ void CMainWindow::ShowBookMenu(int nBook, const QPoint& ptGlobal)
     QAction* pFolder = menu.addAction(QIcon::fromTheme(QStringLiteral("folder")), tr("Open Folder"));
     connect(pFolder, &QAction::triggered, this, [this, nBook]() { OpenFolder(nBook); });
 
+    QAction* pConvert = menu.addAction(QIcon::fromTheme(book.bArchive ? QStringLiteral("archive-extract") : QStringLiteral("archive-insert")),
+                                       book.bArchive ? tr("Unpack to Folder") : tr("Pack to CBZ"));
+    connect(pConvert, &QAction::triggered, this, [this, nBook]() { ConvertBook(nBook); });
+
     // ---- Web search
     menu.addSeparator();
     QAction* pGoogle = menu.addAction(QStringLiteral("Google"));
@@ -640,6 +645,34 @@ void CMainWindow::OpenFolder(int nBook)
     }
     if (QFileInfo(sPath).isDir())
         openWithSystemDefault(QUrl::fromLocalFile(sPath));
+}
+
+// The new book is created next to the old one, the old one then goes to the trash (it would otherwise show up twice).
+// If the target exists already, nothing is changed.
+void CMainWindow::ConvertBook(int nBook)
+{
+    const SBook book = m_aBooks.at(nBook);     // copy: LoadLibrary() replaces m_aBooks
+    const QFileInfo fi(book.sBookPath);
+    const QString sTarget = book.bArchive ? fi.path() + QLatin1Char('/') + fi.completeBaseName()
+                                          : book.sBookPath + QStringLiteral(".cbz");
+    if (QFileInfo::exists(sTarget)) {
+        QMessageBox::warning(this, windowTitle(), tr("Already exists:\n\t\"%1\"").arg(sTarget));
+        return;
+    }
+
+    QGuiApplication::setOverrideCursor(Qt::WaitCursor);
+    const bool bOk = book.bArchive ? CbzArchive::Unpack(book.sBookPath, sTarget) : CbzArchive::Pack(book.sBookPath, sTarget);
+    const bool bTrashed = bOk && QFile::moveToTrash(book.sBookPath);
+    QGuiApplication::restoreOverrideCursor();
+
+    if (!bOk) {
+        QMessageBox::warning(this, windowTitle(), (book.bArchive ? tr("Could not unpack\n\t\"%1\"") : tr("Could not pack\n\t\"%1\""))
+                                                      .arg(book.sBookPath));
+        return;
+    }
+    if (!bTrashed)
+        QMessageBox::warning(this, windowTitle(), tr("Could not move to the trash:\n\t\"%1\"").arg(book.sBookPath));
+    LoadLibrary();
 }
 
 void CMainWindow::ShowHelp()

@@ -24,6 +24,16 @@ bool ListFiles(const QString& sArchive, QStringList& aEntries);
 // Contents of one entry; false if the archive or the entry could not be read or the entry is larger than nMaxSize
 bool ReadEntry(const QString& sArchive, const QString& sEntry, QByteArray& baData, qint64 nMaxSize = kMaxEntrySize);
 
+// Unpacks all files of sArchive into the new folder sTargetDir (must not exist yet). A folder that contains all
+// entries is left out, so that the pages end up directly in sTargetDir. Entries whose path leads outside
+// (absolute, "..") make it fail. Works in a temporary folder "_<Name>.unpacking" next to sTargetDir (ignored by
+// the library because of the "_"), which is only renamed on success and removed otherwise.
+bool Unpack(const QString& sArchive, const QString& sTargetDir);
+
+// Packs all files of sDir (also in subfolders; paths relative to sDir, naturally sorted) into the new file sArchive
+// (must not exist yet), uncompressed. Temporary file "_<Name>.packing" next to sArchive, as for Unpack.
+bool Pack(const QString& sDir, const QString& sArchive);
+
 } // namespace CbzArchive
 
 #endif // CBZARCHIVE_H

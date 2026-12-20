@@ -52,6 +52,7 @@ private:
     void EditMeta(int nBook);
     void WebSearch(int nBook);
     void OpenFolder(int nBook);
+    void ConvertBook(int nBook);    // CBZ -> folder, folder -> CBZ
     bool openWithSystemDefault(const QUrl &url);
     void ShowHelp();
     void AddGroupFilter(int nGroup);

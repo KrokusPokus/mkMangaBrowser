@@ -35,7 +35,8 @@ Folders and CBZ files whose name starts with `_` are ignored.
   one thumbnail per defined chapter (`chN_cover`, otherwise `chN_start`); double-clicking a chapter opens its start page.
   Filters can be stacked;
   **Backspace** or the mouse button **Back** removes the last one. Active filters are shown in the title bar.
-- **Right-click on a cover:** Open, Chapters, Edit meta file, Open folder, Google.
+- **Right-click on a cover:** Open, Chapters, Edit meta file, Open folder, Unpack to folder / Pack to CBZ, Google.
+  Unpacking and packing create the new book next to the old one (uncompressed CBZ; a folder in the archive that contains all pages is left out) and move the old one to the trash; an existing target is never overwritten.
 - **Double-click:** open the first page in the system image viewer. **Hover:** info window with chapters.
 - **Ctrl+F:** filter bar (every word must occur in names, type, date or chapter titles). Esc clears and closes it.
 - **Keys:** A–Z/0–9 jump to the group; Page Up/Down, Home/End, arrow keys (horizontal with Shift);

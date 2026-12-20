@@ -1,5 +1,8 @@
 #include "CbzArchive.h"
 
+#include <QCollator>
+#include <QDir>
+#include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
 
@@ -55,6 +58,107 @@ QString EntryName(struct zip_t* pZip)
     }
     sName.replace(QLatin1Char('\\'), QLatin1Char('/'));
     return sName;
+}
+
+// Temporary path next to sPath: "<Dir>/_<Name><sSuffix>"
+QString TempPath(const QString& sPath, const QString& sSuffix)
+{
+    const QFileInfo fi(sPath);
+    return fi.path() + QStringLiteral("/_") + fi.fileName() + sSuffix;
+}
+
+// Target of an entry relative to the target folder, or empty if it would lead outside of it
+QString SafeRelativePath(const QString& sEntry)
+{
+    if (sEntry.startsWith(QLatin1Char('/')))
+        return {};
+    const QString sClean = QDir::cleanPath(sEntry);
+    if (sClean.isEmpty() || sClean == QLatin1String(".") || sClean == QLatin1String("..")
+        || sClean.startsWith(QLatin1String("../")))
+        return {};
+    return sClean;
+}
+
+size_t WriteToFile(void* pArg, uint64_t /*nOffset*/, const void* pData, size_t nSize)
+{
+    auto* pFile = static_cast<QFile*>(pArg);
+    return pFile->write(static_cast<const char*>(pData), static_cast<qint64>(nSize)) == static_cast<qint64>(nSize) ? nSize : 0;
+}
+
+bool UnpackInto(const QString& sArchive, const QString& sDir)
+{
+    const ZipPtr zip = OpenZip(sArchive);
+    if (!zip)
+        return false;
+
+    // Index and target path of every file
+    QList<QPair<size_t, QString>> aFiles;
+    const ssize_t nTotal = zip_entries_total(zip.get());
+    for (ssize_t i = 0; i < nTotal; ++i) {
+        if (zip_entry_openbyindex(zip.get(), static_cast<size_t>(i)) != 0)
+            return false;
+        const bool bDir = zip_entry_isdir(zip.get());
+        const QString sName = EntryName(zip.get());
+        zip_entry_close(zip.get());
+        if (bDir)
+            continue;
+        const QString sPath = SafeRelativePath(sName);
+        if (sPath.isEmpty())
+            return false;
+        aFiles.append({ static_cast<size_t>(i), sPath });
+    }
+
+    // A folder that contains everything ("Book/000.jpg", "Book/001.jpg", ...) is left out
+    if (!aFiles.isEmpty() && aFiles.first().second.contains(QLatin1Char('/'))) {
+        const QString sPrefix = aFiles.first().second.section(QLatin1Char('/'), 0, 0) + QLatin1Char('/');
+        if (std::all_of(aFiles.cbegin(), aFiles.cend(), [&](const auto& f) { return f.second.startsWith(sPrefix); })) {
+            for (auto& f : aFiles)
+                f.second = f.second.mid(sPrefix.size());
+        }
+    }
+
+    for (const auto& [nIndex, sPath] : std::as_const(aFiles)) {
+        const QString sTarget = sDir + QLatin1Char('/') + sPath;
+        if (!QDir().mkpath(QFileInfo(sTarget).path()))
+            return false;
+        QFile f(sTarget);
+        if (!f.open(QIODevice::WriteOnly | QIODevice::NewOnly))    // never overwrite (duplicate entries)
+            return false;
+        if (zip_entry_openbyindex(zip.get(), nIndex) != 0)
+            return false;
+        const int nResult = zip_entry_extract(zip.get(), WriteToFile, &f);
+        zip_entry_close(zip.get());
+        if (nResult < 0 || !f.flush())
+            return false;
+    }
+    return true;
+}
+
+bool PackInto(const QString& sDir, const QString& sArchive)
+{
+    QStringList aFiles;
+    QDirIterator it(sDir, QDir::Files, QDirIterator::Subdirectories);
+    while (it.hasNext())
+        aFiles.append(QDir(sDir).relativeFilePath(it.next()));
+    QCollator collator;
+    collator.setNumericMode(true);
+    collator.setCaseSensitivity(Qt::CaseInsensitive);
+    std::sort(aFiles.begin(), aFiles.end(), [&](const QString& s1, const QString& s2) { return collator.compare(s1, s2) < 0; });
+
+    // Level 0: stored, the images are compressed already
+    ZipPtr zip(zip_open(QFile::encodeName(sArchive).constData(), 0, 'w'));
+    if (!zip)
+        return false;
+    for (const QString& sFile : std::as_const(aFiles)) {
+        if (zip_entry_open(zip.get(), sFile.toUtf8().constData()) != 0)
+            return false;
+        const int nResult = zip_entry_fwrite(zip.get(), QFile::encodeName(sDir + QLatin1Char('/') + sFile).constData());
+        if (zip_entry_close(zip.get()) != 0 || nResult != 0)
+            return false;
+    }
+    zip.reset();    // writes the central directory
+    QStringList aCheck;
+    return CbzArchive::ListFiles(sArchive, aCheck) && aCheck.size() == aFiles.size();
 }
 
 } // namespace
@@ -130,6 +234,28 @@ bool ReadEntry(const QString& sArchive, const QString& sEntry, QByteArray& baDat
             baData.clear();
         return bOk;
     }
+    return false;
+}
+
+bool Unpack(const QString& sArchive, const QString& sTargetDir)
+{
+    const QString sTemp = TempPath(sTargetDir, QStringLiteral(".unpacking"));
+    if (QFileInfo::exists(sTargetDir) || QFileInfo::exists(sTemp) || !QDir().mkdir(sTemp))
+        return false;
+    if (UnpackInto(sArchive, sTemp) && QDir().rename(sTemp, sTargetDir))
+        return true;
+    QDir(sTemp).removeRecursively();
+    return false;
+}
+
+bool Pack(const QString& sDir, const QString& sArchive)
+{
+    const QString sTemp = TempPath(sArchive, QStringLiteral(".packing"));
+    if (QFileInfo::exists(sArchive) || QFileInfo::exists(sTemp))
+        return false;
+    if (PackInto(sDir, sTemp) && QFile::rename(sTemp, sArchive))
+        return true;
+    QFile::remove(sTemp);
     return false;
 }
 
