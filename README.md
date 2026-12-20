@@ -23,7 +23,7 @@ Books are unpacked folders of image files or CBZ archives.
 
 The metadata format is specified in [doc/MetadataFormat.md](doc/MetadataFormat.md).
 A book folder without `metadata.conf` gets a new one, generated from the folder names. After setting `chapters=N`, F5 adds empty entries for chapters 1..N and removes entries beyond N.
-A CBZ is only read: its `metadata.conf` (if any) is never created or changed, and the book always opens at its first page, also from a chapter.
+A CBZ is only read: its `metadata.conf` (if any) is never created or changed. A chapter of a CBZ is opened with `mkImageViewer --entry <page>` at its start page; without mkImageViewer in `PATH` the CBZ opens as a whole.
 Folders and CBZ files whose name starts with `_` are ignored.
 
 ## Usage

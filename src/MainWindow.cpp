@@ -596,18 +596,26 @@ void CMainWindow::ShowBookMenu(int nBook, const QPoint& ptGlobal)
 // =============================================================================================== Actions
 
 // Reading is done by the system image viewer (mkImageViewer), which handles folders and CBZ itself.
-// A CBZ is opened as a whole: the viewer can not be told a page within it, so sPagePath is ignored.
+// A page within a CBZ can not be handed to the system default, so it is opened with mkImageViewer directly
+// ("--entry <path in the archive>"); without mkImageViewer in PATH the CBZ is opened as a whole.
 void CMainWindow::OpenBook(int nBook, const QString& sPagePath)
 {
     const SBook& book = m_aBooks.at(nBook);
-    QString sPath = book.bArchive ? QString() : sPagePath;
-    if (sPath.isEmpty() && !book.aPages.isEmpty())
-        sPath = book.sBookPath + QLatin1Char('/') + book.aPages.first();
-    if (sPath.isEmpty()) {
+    if (book.aPages.isEmpty()) {
         QMessageBox::warning(this, windowTitle(), tr("No images found in\n\t\"%1\"").arg(book.sBookPath));
         return;
     }
-    OpenFile(book.bArchive ? book.sBookPath : sPath);
+    if (book.bArchive) {
+        QString sEntry;
+        if (!sPagePath.isEmpty() && CbzArchive::SplitPath(sPagePath, nullptr, &sEntry)) {
+            const QString sViewer = QStandardPaths::findExecutable(QStringLiteral("mkImageViewer"));
+            if (!sViewer.isEmpty() && QProcess::startDetached(sViewer, { QStringLiteral("--entry"), sEntry, book.sBookPath }))
+                return;
+        }
+        OpenFile(book.sBookPath);
+        return;
+    }
+    OpenFile(sPagePath.isEmpty() ? book.sBookPath + QLatin1Char('/') + book.aPages.first() : sPagePath);
 }
 
 void CMainWindow::OpenFile(const QString& sPath)
