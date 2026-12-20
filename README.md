@@ -6,7 +6,7 @@ It is the successor of an earlier AutoHotkey script; the grid view and the thumb
 
 mkMangaBrowser is a browser, not a reader: books are opened in the system image viewer
 ([mkImageViewer](https://github.com/KrokusPokus/mkImageViewer) is the intended reader).
-For now only unpacked books (image files in a folder) are supported; CBZ may follow later.
+Books are unpacked folders of image files or CBZ archives.
 
 ![screenshot](images/screenshot.webp)
 
@@ -16,11 +16,15 @@ For now only unpacked books (image files in a folder) are supported; CBZ may fol
 <Manga>/<Author>/<Author (Date) Title>/
     000.jpg … NNN.jpg   pages (any image format Qt can read), naturally sorted
     metadata.conf       book metadata (UTF-8 without BOM)
+
+<Manga>/<Author>/<Author (Date) Title>.cbz
+    the same, packed as a ZIP archive (pages may be in a folder inside the archive)
 ```
 
 The metadata format is specified in [doc/MetadataFormat.md](doc/MetadataFormat.md).
 A book folder without `metadata.conf` gets a new one, generated from the folder names. After setting `chapters=N`, F5 adds empty entries for chapters 1..N and removes entries beyond N.
-Folders whose name starts with `_` are ignored.
+A CBZ is only read: its `metadata.conf` (if any) is never created or changed, and the book always opens at its first page, also from a chapter.
+Folders and CBZ files whose name starts with `_` are ignored.
 
 ## Usage
 

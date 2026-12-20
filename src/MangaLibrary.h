@@ -43,14 +43,16 @@ struct SBookMeta {
     QList<SChapter> aChapters;
 };
 
-// One book (= folder <Manga>/<Author>/<Author (Date) Title>)
+// One book (= folder <Manga>/<Author>/<Author (Date) Title>, or CBZ file <Manga>/<Author>/<Author (Date) Title>.cbz).
+// Paths of files inside a CBZ are "<Book>.cbz/<Entry>" (see CbzArchive).
 struct SBook {
     SBookMeta   meta;
-    QString     sBookPath;          // book folder
+    QString     sBookPath;          // book folder or CBZ file
+    bool        bArchive = false;   // sBookPath is a CBZ file
     QString     sMetaPath;          // <book>/metadata.conf, or empty if it does not exist
     QString     sCoverPath;         // full path of the cover image or empty
-    QString     sThumbMarker;       // "<AuthorFolder>_<BookFolder>" -> file name in the thumbnail cache
-    QStringList aPages;             // image file names, naturally sorted
+    QString     sThumbMarker;       // "<AuthorFolder>_<BookFolder>" (CBZ: "<AuthorFolder>_<Book>.cbz") -> file name in the thumbnail cache
+    QStringList aPages;             // image file names (CBZ: paths within the archive), naturally sorted
 
     // Taken from the meta file, otherwise from the folder name "Author (Date) Title"
     QString     sAuthor;
@@ -71,12 +73,13 @@ namespace MangaLibrary {
 
 extern const QString kMetaFileName;     // "metadata.conf"
 
-// Reads all books from <Manga>/<Author>/<Book> (folders starting with "_" are ignored).
+// Reads all books from <Manga>/<Author>/<Book> (folders and CBZ files; names starting with "_" are ignored).
 // A book folder without metadata.conf gets a new one, generated from the folder names
-// (see doc/MetadataFormat.md). Files that could not be written are reported in pErrors.
+// (see doc/MetadataFormat.md); a CBZ is only read. Files that could not be written and archives
+// that could not be read are reported in pErrors.
 QList<SBook> Load(const QString& sMangaDir, QStringList* pErrors = nullptr);
 
-// Read only (for the info popup)
+// Read only (for the info popup); sMetaPath may point into a CBZ
 SBookMeta ReadMeta(const QString& sMetaPath);
 
 bool IsImageFile(const QString& sFileName);

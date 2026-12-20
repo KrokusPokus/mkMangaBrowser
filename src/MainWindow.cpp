@@ -574,7 +574,7 @@ void CMainWindow::ShowBookMenu(int nBook, const QPoint& ptGlobal)
     // ---- Meta file, folder
     QAction* pEdit = menu.addAction(QIcon::fromTheme(QStringLiteral("document-edit")),
                                     book.sMetaPath.isEmpty() ? tr("Edit Info") : tr("Edit %1").arg(QFileInfo(book.sMetaPath).fileName()));
-    pEdit->setEnabled(!book.sMetaPath.isEmpty());
+    pEdit->setEnabled(!book.sMetaPath.isEmpty() && !book.bArchive);    // inside a CBZ it is read only
     connect(pEdit, &QAction::triggered, this, [this, nBook]() { EditMeta(nBook); });
 
     QAction* pFolder = menu.addAction(QIcon::fromTheme(QStringLiteral("folder")), tr("Open Folder"));
@@ -590,18 +590,19 @@ void CMainWindow::ShowBookMenu(int nBook, const QPoint& ptGlobal)
 
 // =============================================================================================== Actions
 
-// Reading is done by the system image viewer (mkImageViewer), which handles folders and CBZ itself
+// Reading is done by the system image viewer (mkImageViewer), which handles folders and CBZ itself.
+// A CBZ is opened as a whole: the viewer can not be told a page within it, so sPagePath is ignored.
 void CMainWindow::OpenBook(int nBook, const QString& sPagePath)
 {
     const SBook& book = m_aBooks.at(nBook);
-    QString sPath = sPagePath;
+    QString sPath = book.bArchive ? QString() : sPagePath;
     if (sPath.isEmpty() && !book.aPages.isEmpty())
         sPath = book.sBookPath + QLatin1Char('/') + book.aPages.first();
     if (sPath.isEmpty()) {
         QMessageBox::warning(this, windowTitle(), tr("No images found in\n\t\"%1\"").arg(book.sBookPath));
         return;
     }
-    OpenFile(sPath);
+    OpenFile(book.bArchive ? book.sBookPath : sPath);
 }
 
 void CMainWindow::OpenFile(const QString& sPath)
@@ -613,7 +614,8 @@ void CMainWindow::OpenFile(const QString& sPath)
 
 void CMainWindow::EditMeta(int nBook)
 {
-    OpenFile(m_aBooks.at(nBook).sMetaPath);
+    if (!m_aBooks.at(nBook).bArchive)     // inside a CBZ it is read only
+        OpenFile(m_aBooks.at(nBook).sMetaPath);
 }
 
 // Links always open in the system default browser
@@ -630,8 +632,12 @@ void CMainWindow::WebSearch(int nBook)
 
 void CMainWindow::OpenFolder(int nBook)
 {
-    // Ctrl+L without a book under the mouse -> Manga main folder
-    const QString sPath = nBook >= 0 ? m_aBooks.at(nBook).sBookPath : m_config.sMangaDir;
+    // Ctrl+L without a book under the mouse -> Manga main folder; for a CBZ the folder that contains it
+    QString sPath = m_config.sMangaDir;
+    if (nBook >= 0) {
+        const SBook& book = m_aBooks.at(nBook);
+        sPath = book.bArchive ? QFileInfo(book.sBookPath).path() : book.sBookPath;
+    }
     if (QFileInfo(sPath).isDir())
         openWithSystemDefault(QUrl::fromLocalFile(sPath));
 }

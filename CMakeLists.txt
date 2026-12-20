@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.19)
-project(mkMangaBrowser VERSION 1.0.0 LANGUAGES CXX)
+project(mkMangaBrowser VERSION 1.0.0 LANGUAGES C CXX)
 
 # Enforce the C++20 standard
 set(CMAKE_CXX_STANDARD 20)
@@ -33,11 +33,14 @@ qt_add_executable(mkMangaBrowser
 
     src/Config.h src/Config.cpp
     src/BookGridView.h src/BookGridView.cpp
+    src/CbzArchive.h src/CbzArchive.cpp
     src/MangaLibrary.h src/MangaLibrary.cpp
     src/InfoPopup.h src/InfoPopup.cpp
     src/MainWindow.h src/MainWindow.cpp
     src/ThumbnailCache.h src/ThumbnailCache.cpp
     src/ViewSettings.h src/ViewSettings.cpp
+
+    src/zip/zip.h src/zip/zip.c
 
     res/resources.qrc
 )

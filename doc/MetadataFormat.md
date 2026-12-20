@@ -9,6 +9,9 @@ Fields marked *not yet read* are defined here but ignored by the current code.
 ## Location and file
 
 - One file per book, inside the book folder: `<Manga>/<Author>/<Author (Date) Title>/metadata.conf`.
+- A CBZ book (`<Manga>/<Author>/<Author (Date) Title>.cbz`, a ZIP archive) carries the file inside the archive.
+  It may be at the root of the archive or in a folder; if there are several, the one closest to the root is used
+  (file name compared case-insensitively). The file in a CBZ is only read, never created or changed.
 - The file name is exactly `metadata.conf`. No other file is read as metadata (other formats such as `*.txt`,
   ComicInfo.xml or MetronInfo.xml are ignored).
 - Encoding: UTF-8 without BOM.
@@ -33,6 +36,9 @@ so it does not depend on the image format.
 
 Page images are all files in the book folder whose extension is a readable image format. They are numbered from `000`
 to the last page; suffixes like `000a` and double pages like `029-030` occur.
+
+In a CBZ, the pages are all image entries of the archive, also in folders within it, sorted naturally by their path
+inside the archive. A page reference is matched against the file name of the entry, without its folders.
 
 ## Book fields
 
@@ -84,6 +90,8 @@ The book folder name is matched against these forms, in this order:
 
 `Date` is `YYYY`, `YYYY-MM` or `YYYY-MM-DD`; other text in parentheses (e.g. `Foo (Remastered) Bar`) is not a date.
 
+These rules also give the fallback title and date of a CBZ book (see below), applied to its file name without `.cbz`.
+
 The new file also contains the empty fields `author_orig`, `title_orig`, `series_orig`, `series`, `type` and `chapters`
 for manual editing:
 
@@ -105,6 +113,8 @@ chapters=
 ```
 
 ## Updating chapter entries
+
+Only for unpacked books; the `metadata.conf` inside a CBZ is never changed.
 
 Workflow: the file is created (see above), the user sets `chapters=N` and presses F5. On every load (start and F5)
 an existing `metadata.conf` is adjusted to `chapters`:
@@ -192,4 +202,3 @@ ch2_title=Fight 2 "Fight on Instinct"
 - Further fields of the old app (to be added).
 - Allowed values of `type` besides `manga`.
 - Whether `date` also occurs in shorter forms (`YYYY`, `YYYY-MM`) in the meta file.
-- Where the metadata of a CBZ book will be stored.

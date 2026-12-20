@@ -1,5 +1,7 @@
 #include "MangaLibrary.h"
 
+#include "CbzArchive.h"
+
 #include <QCollator>
 #include <QDir>
 #include <QFile>
@@ -32,9 +34,16 @@ QStringList SortedEntries(const QString& sDir, QDir::Filters filters, const QStr
     return a;
 }
 
-// metadata.conf is UTF-8 without BOM
+// Upper limit for metadata.conf inside a CBZ (it is read into memory as a whole)
+constexpr qint64 kMaxMetaSize = 1024 * 1024;
+
+// metadata.conf is UTF-8 without BOM. sPath may point into a CBZ ("<Book>.cbz/metadata.conf").
 QString ReadText(const QString& sPath)
 {
+    if (QString sArchive, sEntry; CbzArchive::SplitPath(sPath, &sArchive, &sEntry)) {
+        QByteArray ba;
+        return CbzArchive::ReadEntry(sArchive, sEntry, ba, kMaxMetaSize) ? QString::fromUtf8(ba) : QString();
+    }
     QFile f(sPath);
     if (!f.open(QIODevice::ReadOnly))
         return {};
@@ -233,33 +242,68 @@ QString FirstNonEmpty(std::initializer_list<QString> a)
     return {};
 }
 
+// Pages and metadata.conf of a CBZ: all image entries, wherever they are in the archive, naturally sorted
+// by their path; metadata.conf is the one closest to the archive root (case-insensitive, as for the pages)
+void LoadArchiveContents(SBook& book, QStringList* pErrors)
+{
+    QStringList aEntries;
+    if (!CbzArchive::ListFiles(book.sBookPath, aEntries)) {
+        if (pErrors)
+            pErrors->append(QObject::tr("Could not read archive: \"%1\"").arg(book.sBookPath));
+        return;
+    }
+    QString sMetaEntry;
+    for (const QString& sEntry : std::as_const(aEntries)) {
+        if (MangaLibrary::IsImageFile(sEntry))
+            book.aPages.append(sEntry);
+        else if (sEntry.section(QLatin1Char('/'), -1).compare(MangaLibrary::kMetaFileName, Qt::CaseInsensitive) == 0
+                 && (sMetaEntry.isEmpty() || sEntry.count(QLatin1Char('/')) < sMetaEntry.count(QLatin1Char('/'))))
+            sMetaEntry = sEntry;
+    }
+    std::sort(book.aPages.begin(), book.aPages.end(), [](const QString& s1, const QString& s2) { return LogicalCollator().compare(s1, s2) < 0; });
+    if (!sMetaEntry.isEmpty())
+        book.sMetaPath = book.sBookPath + QLatin1Char('/') + sMetaEntry;
+}
+
+// sBookPath: book folder or CBZ file
 SBook LoadBook(const QString& sMangaDir, const QString& sBookPath, QStringList* pErrors)
 {
     const QFileInfo fiBook(sBookPath);
-    const QString sBookFolderName = fiBook.fileName();
+    const bool bArchive = fiBook.isFile();
+    const QString sBookFolderName = bArchive ? fiBook.completeBaseName() : fiBook.fileName();   // CBZ: without ".cbz"
     const QString sAuthorFolderName = QFileInfo(fiBook.path()).fileName();
 
     SBook book;
     book.sBookPath = sBookPath;
-    book.sThumbMarker = sAuthorFolderName + QLatin1Char('_') + sBookFolderName;
+    book.bArchive = bArchive;
+    // With the extension of a CBZ, so that a folder and a CBZ of the same name do not share a thumbnail
+    book.sThumbMarker = sAuthorFolderName + QLatin1Char('_') + fiBook.fileName();
 
     // ---- Pages
-    for (const QString& sFile : SortedEntries(sBookPath, QDir::Files)) {
-        if (MangaLibrary::IsImageFile(sFile))
-            book.aPages.append(sFile);
+    if (bArchive) {
+        LoadArchiveContents(book, pErrors);
+    }
+    else {
+        for (const QString& sFile : SortedEntries(sBookPath, QDir::Files)) {
+            if (MangaLibrary::IsImageFile(sFile))
+                book.aPages.append(sFile);
+        }
     }
 
-    // ---- metadata.conf: read it, or create it for an unpacked book at the level <Manga>/<Author>/<Book>
-    const QString sMetaPath = sBookPath + QLatin1Char('/') + MangaLibrary::kMetaFileName;
-    if (QFileInfo(sMetaPath).isFile()) {
-        book.sMetaPath = sMetaPath;
-        UpdateChapterEntries(sMetaPath, pErrors);
-    }
-    else if (fiBook.isDir() && QDir::cleanPath(QFileInfo(fiBook.path()).path()) == QDir::cleanPath(sMangaDir)) {
-        if (WriteText(sMetaPath, GenerateMeta(sAuthorFolderName, sBookFolderName, book.aPages)))
+    // ---- metadata.conf: read it, or create it for an unpacked book at the level <Manga>/<Author>/<Book>.
+    //      Inside a CBZ it is only read (never created or updated); LoadArchiveContents has set book.sMetaPath.
+    if (!bArchive) {
+        const QString sMetaPath = sBookPath + QLatin1Char('/') + MangaLibrary::kMetaFileName;
+        if (QFileInfo(sMetaPath).isFile()) {
             book.sMetaPath = sMetaPath;
-        else if (pErrors)
-            pErrors->append(QObject::tr("Could not create file: \"%1\"").arg(sMetaPath));
+            UpdateChapterEntries(sMetaPath, pErrors);
+        }
+        else if (QDir::cleanPath(QFileInfo(fiBook.path()).path()) == QDir::cleanPath(sMangaDir)) {
+            if (WriteText(sMetaPath, GenerateMeta(sAuthorFolderName, sBookFolderName, book.aPages)))
+                book.sMetaPath = sMetaPath;
+            else if (pErrors)
+                pErrors->append(QObject::tr("Could not create file: \"%1\"").arg(sMetaPath));
+        }
     }
     if (!book.sMetaPath.isEmpty())
         book.meta = MangaLibrary::ReadMeta(book.sMetaPath);
@@ -345,16 +389,18 @@ const QString kMetaFileName = QStringLiteral("metadata.conf");
 
 QList<SBook> Load(const QString& sMangaDir, QStringList* pErrors)
 {
-    // Collect all book folders and sort them naturally by full path
+    // Collect all book folders and CBZ files and sort them naturally by full path
     QStringList aFolders;
     for (const QString& sAuthor : SortedEntries(sMangaDir, QDir::Dirs | QDir::NoDotAndDotDot)) {
         if (sAuthor.startsWith(QLatin1Char('_')))
             continue;
         const QString sAuthorPath = sMangaDir + QLatin1Char('/') + sAuthor;
-        for (const QString& sBook : SortedEntries(sAuthorPath, QDir::Dirs | QDir::NoDotAndDotDot)) {
-            if (sBook.startsWith(QLatin1Char('_')))     // ignore folders starting with "_"
+        for (const QString& sBook : SortedEntries(sAuthorPath, QDir::Dirs | QDir::Files | QDir::NoDotAndDotDot)) {
+            if (sBook.startsWith(QLatin1Char('_')))     // ignore folders (and CBZ files) starting with "_"
                 continue;
-            aFolders.append(sAuthorPath + QLatin1Char('/') + sBook);
+            const QString sBookPath = sAuthorPath + QLatin1Char('/') + sBook;
+            if (QFileInfo(sBookPath).isDir() || CbzArchive::IsArchiveFile(sBook))
+                aFolders.append(sBookPath);
         }
     }
 

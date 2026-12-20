@@ -1,5 +1,8 @@
 #include "ThumbnailCache.h"
 
+#include "CbzArchive.h"
+
+#include <QBuffer>
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QDir>
@@ -122,7 +125,10 @@ void CThumbnailCache::ClearMemory()
 int CThumbnailCache::Prepare(const QString& sMarker, const QString& sCoverPath)
 {
     const QString sSource = sCoverPath.isEmpty() ? kMissingCover : sCoverPath;
-    const QFileInfo fiSource(sSource);
+    // An image inside a CBZ is checked against the size and modification time of the archive
+    QString sArchive, sEntry;
+    const bool bInArchive = CbzArchive::SplitPath(sSource, &sArchive, &sEntry);
+    const QFileInfo fiSource(bInArchive ? sArchive : sSource);
     const qint64 nSize = fiSource.size();
     const QString sDate = CoverDate(fiSource);
     auto toLogical = [this](int nPx) { return std::max(1, static_cast<int>(std::lround(nPx / m_dDpr))); };
@@ -141,12 +147,23 @@ int CThumbnailCache::Prepare(const QString& sMarker, const QString& sCoverPath)
     }
 
     // Regenerate. The width is already known from the image header, so the layout does not have to wait.
-    QImageReader reader(sSource);
-    QSize sz = reader.size();
+    // An image inside a CBZ is extracted only once here and handed to the background job.
+    QByteArray baData;
+    QSize sz;
+    if (bInArchive) {
+        if (CbzArchive::ReadEntry(sArchive, sEntry, baData)) {
+            QBuffer buffer(&baData);
+            sz = QImageReader(&buffer).size();
+        }
+    }
+    else {
+        sz = QImageReader(sSource).size();
+    }
     QString sUsedSource = sSource;
     if (!sz.isValid() || sz.height() <= 0) {
         emit ThumbnailFailed(sMarker, sSource);
         sUsedSource = kMissingCover;
+        baData.clear();
         sz = QImageReader(kMissingCover).size();
     }
     const int nWidthPx = std::max(1, (m_nPixelHeight * sz.width()) / sz.height());   // Target_W := (Target_H*Source_W)//Source_H
@@ -154,11 +171,12 @@ int CThumbnailCache::Prepare(const QString& sMarker, const QString& sCoverPath)
     m_mapIndexNew.insert(sMarker, { nWidthPx, nSize, sDate });
     m_mapPixmaps.remove(sMarker);
     m_mapPixmaps.remove(sMarker + QStringLiteral(".grey"));
-    StartGeneration(sMarker, sUsedSource, nSize, sDate);
+    StartGeneration(sMarker, sUsedSource, baData, nSize, sDate);
     return toLogical(nWidthPx);
 }
 
-void CThumbnailCache::StartGeneration(const QString& sMarker, const QString& sSourcePath, qint64 nSize, const QString& sDate)
+void CThumbnailCache::StartGeneration(const QString& sMarker, const QString& sSourcePath, const QByteArray& baData,
+                                      qint64 nSize, const QString& sDate)
 {
     if (m_aPending.contains(sMarker))
         return;
@@ -170,8 +188,15 @@ void CThumbnailCache::StartGeneration(const QString& sMarker, const QString& sSo
     QPointer<CThumbnailCache> pSelf(this);
 
     QThreadPool::globalInstance()->start([=]() {
-        QImageReader reader(sSourcePath);
-        QImage img = reader.read();
+        QImage img;
+        if (baData.isEmpty()) {
+            img = QImageReader(sSourcePath).read();
+        }
+        else {
+            QByteArray baCopy = baData;     // QBuffer needs a non-const array (shared, not copied)
+            QBuffer buffer(&baCopy);
+            img = QImageReader(&buffer).read();
+        }
         bool bOk = !img.isNull() && img.height() > 0;
         int nWidth = 0;
         if (bOk) {
@@ -199,7 +224,7 @@ void CThumbnailCache::OnGenerated(const QString& sMarker, int nWidthPx, qint64 n
             const QSize sz = QImageReader(kMissingCover).size();
             const int nWidth = std::max(1, (m_nPixelHeight * sz.width()) / std::max(1, sz.height()));
             m_mapIndexNew.insert(sMarker, { nWidth, nSize, sDate });
-            StartGeneration(sMarker, kMissingCover, nSize, sDate);
+            StartGeneration(sMarker, kMissingCover, {}, nSize, sDate);
         }
         return;
     }

@@ -27,7 +27,7 @@ public:
     qreal DevicePixelRatio() const { return m_dDpr; }
 
     // Width (logical pixels) of the thumbnail; generates it in the background if needed.
-    // sCoverPath empty -> placeholder image "Missing".
+    // sCoverPath empty -> placeholder image "Missing". sCoverPath may point into a CBZ ("<Book>.cbz/<Entry>").
     int Prepare(const QString& sMarker, const QString& sCoverPath);
 
     // Finished thumbnail, or a null pixmap while it is still being generated
@@ -52,7 +52,8 @@ private:
 
     QString ThumbPath(const QString& sMarker, bool bGrey) const;
     void LoadIndex();
-    void StartGeneration(const QString& sMarker, const QString& sSourcePath, qint64 nSize, const QString& sDate);
+    // baData: contents of the image if it comes from a CBZ (sSourcePath is then only used for messages), otherwise empty
+    void StartGeneration(const QString& sMarker, const QString& sSourcePath, const QByteArray& baData, qint64 nSize, const QString& sDate);
     void OnGenerated(const QString& sMarker, int nWidthPx, qint64 nSize, const QString& sDate, bool bOk, const QString& sSourcePath);
 
     QString                     m_sDir;

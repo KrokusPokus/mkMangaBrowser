@@ -210,18 +210,18 @@ Select a different folder?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="601"/>
+        <location filename="../src/MainWindow.cpp" line="602"/>
         <source>No images found in
 	&quot;%1&quot;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="641"/>
+        <location filename="../src/MainWindow.cpp" line="647"/>
         <source>Hotkeys</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="642"/>
+        <location filename="../src/MainWindow.cpp" line="648"/>
         <source>Ctrl+E	Edit the info file of the book under the mouse
 Ctrl+G	Search on Google
 Ctrl+L	Open the folder of the book under the mouse
@@ -239,12 +239,17 @@ Esc	Close</source>
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../src/MangaLibrary.cpp" line="223"/>
+        <location filename="../src/MangaLibrary.cpp" line="232"/>
         <source>Could not write file: &quot;%1&quot;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/MangaLibrary.cpp" line="262"/>
+        <location filename="../src/MangaLibrary.cpp" line="252"/>
+        <source>Could not read archive: &quot;%1&quot;</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/MangaLibrary.cpp" line="305"/>
         <source>Could not create file: &quot;%1&quot;</source>
         <translation type="unfinished"></translation>
     </message>
