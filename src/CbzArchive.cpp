@@ -100,7 +100,7 @@ bool UnpackInto(const QString& sArchive, const QString& sDir)
         const bool bDir = zip_entry_isdir(zip.get());
         const QString sName = EntryName(zip.get());
         zip_entry_close(zip.get());
-        if (bDir)
+        if (bDir || CbzArchive::IsMacHelperFile(sName))
             continue;
         const QString sPath = SafeRelativePath(sName);
         if (sPath.isEmpty())
@@ -138,8 +138,11 @@ bool PackInto(const QString& sDir, const QString& sArchive)
 {
     QStringList aFiles;
     QDirIterator it(sDir, QDir::Files, QDirIterator::Subdirectories);
-    while (it.hasNext())
-        aFiles.append(QDir(sDir).relativeFilePath(it.next()));
+    while (it.hasNext()) {
+        const QString sFile = QDir(sDir).relativeFilePath(it.next());
+        if (!CbzArchive::IsMacHelperFile(sFile))
+            aFiles.append(sFile);
+    }
     QCollator collator;
     collator.setNumericMode(true);
     collator.setCaseSensitivity(Qt::CaseInsensitive);
@@ -168,6 +171,11 @@ namespace CbzArchive {
 bool IsArchiveFile(const QString& sFileName)
 {
     return sFileName.endsWith(QLatin1String(".cbz"), Qt::CaseInsensitive);
+}
+
+bool IsMacHelperFile(const QString& sEntry)
+{
+    return sEntry.startsWith(QLatin1String("__MACOSX/")) || sEntry.section(QLatin1Char('/'), -1).startsWith(QLatin1String("._"));
 }
 
 bool SplitPath(const QString& sPath, QString* pArchive, QString* pEntry)
@@ -199,7 +207,7 @@ bool ListFiles(const QString& sArchive, QStringList& aEntries)
             continue;
         if (!zip_entry_isdir(zip.get())) {
             const QString sName = EntryName(zip.get());
-            if (!sName.isEmpty())
+            if (!sName.isEmpty() && !IsMacHelperFile(sName))
                 aEntries.append(sName);
         }
         zip_entry_close(zip.get());

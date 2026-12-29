@@ -119,6 +119,9 @@ QList<SGroup> BuildGroups(const QList<SBook>& aBooks, const SViewSettings& setti
     std::stable_sort(aEntries.begin(), aEntries.end(), [](const SEntry& a, const SEntry& b) {
         if (const int n = MangaLibrary::CompareLogical(a.sGroupKey, b.sGroupKey); n != 0)
             return n < 0;
+        // "Series 1" and "Series 01" are equal for CompareLogical, but different groups: keep them apart
+        if (const int n = a.sGroupKey.compare(b.sGroupKey, Qt::CaseInsensitive); n != 0)
+            return n < 0;
         if (const int n = MangaLibrary::CompareLogical(a.sSortKey, b.sSortKey); n != 0)
             return n < 0;
         return a.nBook < b.nBook;

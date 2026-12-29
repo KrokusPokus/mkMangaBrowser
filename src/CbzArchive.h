@@ -18,6 +18,10 @@ bool IsArchiveFile(const QString& sFileName);   // extension .cbz
 // "<Path>/Book.cbz/<Entry>" -> archive file and entry; false if sPath does not point into an existing archive
 bool SplitPath(const QString& sPath, QString* pArchive = nullptr, QString* pEntry = nullptr);
 
+// Helper files that macOS adds to archives: folder "__MACOSX" and "._<Name>" (resource forks, also of images).
+// They are left out when listing, unpacking and packing.
+bool IsMacHelperFile(const QString& sEntry);
+
 // Paths of all files (not folders) in the archive, in archive order; false if the archive could not be opened
 bool ListFiles(const QString& sArchive, QStringList& aEntries);
 

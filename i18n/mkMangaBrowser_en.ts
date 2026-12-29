@@ -32,23 +32,33 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/InfoPopup.cpp" line="60"/>
+        <location filename="../src/InfoPopup.cpp" line="61"/>
+        <source>Series</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/InfoPopup.cpp" line="63"/>
         <source>Type</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/InfoPopup.cpp" line="61"/>
+        <location filename="../src/InfoPopup.cpp" line="64"/>
         <source>Date</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/InfoPopup.cpp" line="62"/>
+        <location filename="../src/InfoPopup.cpp" line="65"/>
         <source>Pages</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/InfoPopup.cpp" line="65"/>
+        <location filename="../src/InfoPopup.cpp" line="68"/>
         <source>Chapters:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/InfoPopup.cpp" line="80"/>
+        <source>Chapter %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -232,30 +242,30 @@ Select a different folder?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="677"/>
+        <location filename="../src/MainWindow.cpp" line="679"/>
         <source>Could not unpack
 	&quot;%1&quot;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="677"/>
+        <location filename="../src/MainWindow.cpp" line="679"/>
         <source>Could not pack
 	&quot;%1&quot;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="682"/>
+        <location filename="../src/MainWindow.cpp" line="684"/>
         <source>Could not move to the trash:
 	&quot;%1&quot;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="688"/>
+        <location filename="../src/MainWindow.cpp" line="690"/>
         <source>Hotkeys</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="689"/>
+        <location filename="../src/MainWindow.cpp" line="691"/>
         <source>Ctrl+E	Edit the info file of the book under the mouse
 Ctrl+G	Search on Google
 Ctrl+L	Open the folder of the book under the mouse
@@ -273,17 +283,17 @@ Esc	Close</source>
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../src/MangaLibrary.cpp" line="232"/>
+        <location filename="../src/MangaLibrary.cpp" line="246"/>
         <source>Could not write file: &quot;%1&quot;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/MangaLibrary.cpp" line="252"/>
+        <location filename="../src/MangaLibrary.cpp" line="266"/>
         <source>Could not read archive: &quot;%1&quot;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/MangaLibrary.cpp" line="305"/>
+        <location filename="../src/MangaLibrary.cpp" line="337"/>
         <source>Could not create file: &quot;%1&quot;</source>
         <translation type="unfinished"></translation>
     </message>
@@ -299,17 +309,17 @@ Esc	Close</source>
 <context>
     <name>main</name>
     <message>
-        <location filename="../src/main.cpp" line="34"/>
+        <location filename="../src/main.cpp" line="39"/>
         <source>Browses a manga/comic collection by cover thumbnails.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="38"/>
+        <location filename="../src/main.cpp" line="43"/>
         <source>Use (and remember) this Manga folder.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/main.cpp" line="55"/>
+        <location filename="../src/main.cpp" line="60"/>
         <source>Select the Manga folder (contains one subfolder per author)</source>
         <translation type="unfinished"></translation>
     </message>

@@ -183,13 +183,13 @@ void CBookGridView::Relayout()
                     // Marker named after the image, so that a changed chN_cover gets its own thumbnail
                     const QString sSource = book.ChapterCoverPath(i);
                     const QString sMarker = book.sThumbMarker + QLatin1Char('#')
-                                            + (sSource.isEmpty() ? QStringLiteral("ch%1-missing").arg(i + 1)
+                                            + (sSource.isEmpty() ? QStringLiteral("ch%1-missing").arg(ch.nNumber)
                                                                  : QFileInfo(sSource).completeBaseName());
                     QString sText;
                     if (m_eText != EField::None) {
                         sText = !ch.sTitle.isEmpty() ? ch.sTitle : ch.sTitleOrig;
                         if (sText.isEmpty())
-                            sText = tr("Chapter %1").arg(i + 1);
+                            sText = tr("Chapter %1").arg(ch.nNumber);
                     }
                     aEntries.append({ i, sMarker, sSource, sText });
                 }

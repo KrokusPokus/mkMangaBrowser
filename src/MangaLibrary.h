@@ -20,6 +20,7 @@ QString FieldKey(EField eField);                        // "Author", ... or "|" 
 EField  FieldFromKey(const QString& sKey, EField eFallback);
 
 struct SChapter {
+    int     nNumber = 0;        // N of chN_*, starting at 1 (there may be gaps if "chapters=" is empty)
     QString sStart;             // page base name, e.g. "028": opening the chapter starts here
     QString sCover;             // page base name of the title image, e.g. "029-030" (empty: use sStart)
     QString sTitleOrig;
@@ -52,7 +53,7 @@ struct SBook {
     QString     sMetaPath;          // <book>/metadata.conf, or empty if it does not exist
     QString     sCoverPath;         // full path of the cover image or empty
     QString     sThumbMarker;       // "<AuthorFolder>_<BookFolder>" (CBZ: "<AuthorFolder>_<Book>.cbz") -> file name in the thumbnail cache
-    QStringList aPages;             // image file names (CBZ: paths within the archive), naturally sorted
+    QStringList aPages;             // image files, relative to the book folder or within the archive, naturally sorted
 
     // Taken from the meta file, otherwise from the folder name "Author (Date) Title"
     QString     sAuthor;
@@ -74,10 +75,14 @@ namespace MangaLibrary {
 extern const QString kMetaFileName;     // "metadata.conf"
 
 // Reads all books from <Manga>/<Author>/<Book> (folders and CBZ files; names starting with "_" are ignored).
-// A book folder without metadata.conf gets a new one, generated from the folder names
+// A book folder with images but without metadata.conf gets a new one, generated from the folder names
 // (see doc/MetadataFormat.md); a CBZ is only read. Files that could not be written and archives
 // that could not be read are reported in pErrors.
 QList<SBook> Load(const QString& sMangaDir, QStringList* pErrors = nullptr);
+
+// After unpacking a CBZ to sBookPath: if there is no metadata.conf directly in the folder, writes the one that was used
+// for the CBZ (it may be in a subfolder there), otherwise a new one
+bool AddMetaToUnpacked(const SBook& archive, const QString& sBookPath);
 
 // Read only (for the info popup); sMetaPath may point into a CBZ
 SBookMeta ReadMeta(const QString& sMetaPath);

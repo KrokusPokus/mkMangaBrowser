@@ -57,6 +57,9 @@ void CInfoPopup::SetInfo(const SBook& book, const SBookMeta& meta)
     addRow(QString(), other(sTitle, meta.sTitleOrig));
     addRow(tr("Author"), sAuthor);
     addRow(QString(), other(sAuthor, meta.sAuthorOrig));
+    const QString sSeries = meta.sSeries.isEmpty() ? meta.sSeriesOrig : meta.sSeries;
+    addRow(tr("Series"), sSeries);
+    addRow(QString(), other(sSeries, meta.sSeriesOrig));
     addRow(tr("Type"), meta.sType);
     addRow(tr("Date"), meta.sDate.isEmpty() ? book.sDate : meta.sDate);
     addRow(tr("Pages"), book.aPages.isEmpty() ? QString() : QString::number(book.aPages.size()));
@@ -73,6 +76,8 @@ void CInfoPopup::SetInfo(const SBook& book, const SBookMeta& meta)
 
         for (const SChapter& ch : meta.aChapters) {
             QString sText = ch.sTitle.isEmpty() ? ch.sTitleOrig : ch.sTitle;
+            if (sText.isEmpty())
+                sText = tr("Chapter %1").arg(ch.nNumber);
             if (!ch.sTitle.isEmpty() && !ch.sTitleOrig.isEmpty() && ch.sTitleOrig != ch.sTitle)
                 sText += QStringLiteral("  \u00B7  ") + ch.sTitleOrig;
             auto* pLabel = new QLabel(sText, this);

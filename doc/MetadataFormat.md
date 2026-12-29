@@ -34,11 +34,14 @@ Several fields refer to a page image. A page reference is the **file name withou
 (a double page stored as a single image). It is matched case-insensitively against the image files in the book folder,
 so it does not depend on the image format.
 
-Page images are all files in the book folder whose extension is a readable image format. They are numbered from `000`
+Page images are all files in the book folder and its subfolders (up to three levels, without hidden ones) whose
+extension is a readable image format (PDF does not count), sorted naturally by their path. A page reference is matched against the file name
+without the subfolders. Pages are numbered from `000`
 to the last page; suffixes like `000a` and double pages like `029-030` occur.
 
 In a CBZ, the pages are all image entries of the archive, also in folders within it, sorted naturally by their path
 inside the archive. A page reference is matched against the file name of the entry, without its folders.
+Helper files of macOS (`__MACOSX/`, `._*`) are ignored.
 
 ## Book fields
 
@@ -70,8 +73,12 @@ inside the archive. A page reference is matched against the file name of the ent
 
 If a book has no `metadata.conf`, a new one is created, but only if
 
-- the book is an unpacked folder (not a CBZ), and
+- the book is an unpacked folder (not a CBZ),
+- there is at least one page image directly in the folder (not only in subfolders), and
 - the folder is on the book level: `<Manga>/<Author>/<Book>`.
+
+After "Unpack to Folder", the new folder always gets one: the `metadata.conf` used for the CBZ (also if it was in a
+folder inside the archive), otherwise a new one.
 
 The new file is filled from the folder names:
 

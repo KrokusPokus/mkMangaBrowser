@@ -126,16 +126,30 @@ bool UpdateChapterEntries(const QString& sPath, QStringList* pErrors)
     static const QStringList s_aFields = { QStringLiteral("start"), QStringLiteral("cover"),
                                            QStringLiteral("title_orig"), QStringLiteral("title") };
     const QString sOriginal = ReadText(sPath);
-    QStringList aLines = sOriginal.split(QLatin1Char('\n'));
-    if (!aLines.isEmpty() && aLines.last().isEmpty())
-        aLines.removeLast();    // final line break
+    QStringList aRawLines = sOriginal.split(QLatin1Char('\n'));
+    if (!aRawLines.isEmpty() && aRawLines.last().isEmpty())
+        aRawLines.removeLast(); // final line break
+
+    // Every line is parsed only once, otherwise loading gets very slow with many chapters
+    struct SLine {
+        QString sText;
+        int     nChapter = -1;  // -1: not a chapter entry
+        QString sField;
+    };
+    QList<SLine> aLines;
+    aLines.reserve(aRawLines.size());
+    for (const QString& sRawLine : std::as_const(aRawLines)) {
+        SLine line{ sRawLine, -1, {} };
+        line.nChapter = ChapterOfKey(LineKey(sRawLine), &line.sField);
+        aLines.append(line);
+    }
 
     int nChapters = -1;
     int nChaptersLine = -1;
     for (int i = 0; i < aLines.size(); ++i) {
-        if (LineKey(aLines.at(i)) == QLatin1String("chapters")) {
+        if (LineKey(aLines.at(i).sText) == QLatin1String("chapters")) {
             bool bOk = false;
-            const int n = aLines.at(i).section(QLatin1Char('='), 1).trimmed().toInt(&bOk);
+            const int n = aLines.at(i).sText.section(QLatin1Char('='), 1).trimmed().toInt(&bOk);
             nChapters = (bOk && n >= 0) ? n : -1;
             nChaptersLine = i;
         }
@@ -144,16 +158,16 @@ bool UpdateChapterEntries(const QString& sPath, QStringList* pErrors)
         return true;            // empty or invalid: leave the file alone
 
     bool bChanged = false;
-    for (QString& sLine : aLines) {
-        if (sLine.endsWith(QLatin1Char('\r'))) {    // LF only
-            sLine.chop(1);
+    for (SLine& line : aLines) {
+        if (line.sText.endsWith(QLatin1Char('\r'))) {   // LF only
+            line.sText.chop(1);
             bChanged = true;
         }
     }
 
     // ---- Remove chapters beyond N
     for (int i = aLines.size() - 1; i >= 0; --i) {
-        if (ChapterOfKey(LineKey(aLines.at(i))) > nChapters) {
+        if (aLines.at(i).nChapter > nChapters) {
             aLines.removeAt(i);
             if (i < nChaptersLine)
                 --nChaptersLine;
@@ -164,12 +178,12 @@ bool UpdateChapterEntries(const QString& sPath, QStringList* pErrors)
     auto linesOf = [&aLines](int nChapter) {
         QList<int> a;
         for (int i = 0; i < aLines.size(); ++i) {
-            if (ChapterOfKey(LineKey(aLines.at(i))) == nChapter)
+            if (aLines.at(i).nChapter == nChapter)
                 a.append(i);
         }
         return a;
     };
-    auto isBlank = [&aLines](int i) { return i < 0 || i >= aLines.size() || aLines.at(i).trimmed().isEmpty(); };
+    auto isBlank = [&aLines](int i) { return i < 0 || i >= aLines.size() || aLines.at(i).sText.trimmed().isEmpty(); };
 
     // ---- Add missing entries of chapters 1..N
     for (int n = 1; n <= nChapters; ++n) {
@@ -180,16 +194,16 @@ bool UpdateChapterEntries(const QString& sPath, QStringList* pErrors)
             // New block after the previous chapter or after "chapters="
             const QList<int> aPrevious = n > 1 ? linesOf(n - 1) : QList<int>();
             int nPos = aPrevious.isEmpty() ? nChaptersLine + 1 : aPrevious.last() + 1;
-            QStringList aBlock;
-            aBlock << QString();
+            QList<SLine> aBlock;
+            aBlock << SLine();
             for (const QString& sField : s_aFields)
-                aBlock << sPrefix + sField + QLatin1Char('=');
+                aBlock << SLine{ sPrefix + sField + QLatin1Char('='), n, sField };
             if (!isBlank(nPos))
-                aBlock << QString();
+                aBlock << SLine();
             if (isBlank(nPos - 1))
                 aBlock.removeFirst();   // there is already a blank line before it
-            for (const QString& sLine : std::as_const(aBlock))
-                aLines.insert(nPos++, sLine);
+            for (const SLine& line : std::as_const(aBlock))
+                aLines.insert(nPos++, line);
             bChanged = true;
             continue;
         }
@@ -198,11 +212,8 @@ bool UpdateChapterEntries(const QString& sPath, QStringList* pErrors)
         for (int f = 0; f < s_aFields.size(); ++f) {
             const QList<int> aCurrent = linesOf(n);
             QHash<QString, int> mapPos;
-            for (int i : aCurrent) {
-                QString sField;
-                ChapterOfKey(LineKey(aLines.at(i)), &sField);
-                mapPos.insert(sField, i);
-            }
+            for (int i : aCurrent)
+                mapPos.insert(aLines.at(i).sField, i);
             if (mapPos.contains(s_aFields.at(f)))
                 continue;
             int nPos = aCurrent.first();
@@ -212,7 +223,7 @@ bool UpdateChapterEntries(const QString& sPath, QStringList* pErrors)
                     break;
                 }
             }
-            aLines.insert(nPos, sPrefix + s_aFields.at(f) + QLatin1Char('='));
+            aLines.insert(nPos, SLine{ sPrefix + s_aFields.at(f) + QLatin1Char('='), n, s_aFields.at(f) });
             bChanged = true;
         }
     }
@@ -222,11 +233,14 @@ bool UpdateChapterEntries(const QString& sPath, QStringList* pErrors)
 
     // Collapse consecutive blank lines (e.g. left over after removing a chapter block)
     for (int i = aLines.size() - 1; i > 0; --i) {
-        if (aLines.at(i).trimmed().isEmpty() && aLines.at(i - 1).trimmed().isEmpty())
+        if (isBlank(i) && isBlank(i - 1))
             aLines.removeAt(i);
     }
 
-    if (WriteText(sPath, aLines.join(QLatin1Char('\n')) + QLatin1Char('\n')))
+    QString sNew;
+    for (const SLine& line : std::as_const(aLines))
+        sNew += line.sText + QLatin1Char('\n');
+    if (WriteText(sPath, sNew))
         return true;
     if (pErrors)
         pErrors->append(QObject::tr("Could not write file: \"%1\"").arg(sPath));
@@ -265,6 +279,24 @@ void LoadArchiveContents(SBook& book, QStringList* pErrors)
         book.sMetaPath = book.sBookPath + QLatin1Char('/') + sMetaEntry;
 }
 
+// Image files of a book folder, also in subfolders (paths relative to sBookPath), as in a CBZ. The depth is limited, so
+// that a wrongly chosen Manga folder (e.g. the home directory) is not searched completely.
+void CollectPages(const QString& sBookPath, const QString& sSubPath, int nDepth, QStringList& aPages)
+{
+    constexpr int kMaxDepth = 3;
+    const QDir dir(sBookPath + QLatin1Char('/') + sSubPath);
+    for (const QFileInfo& fi : dir.entryInfoList(QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot, QDir::NoSort)) {
+        const QString sPath = sSubPath + fi.fileName();
+        if (fi.isDir()) {
+            if (nDepth < kMaxDepth && !fi.isSymLink() && fi.fileName() != QLatin1String("__MACOSX"))
+                CollectPages(sBookPath, sPath + QLatin1Char('/'), nDepth + 1, aPages);
+        }
+        else if (MangaLibrary::IsImageFile(sPath)) {
+            aPages.append(sPath);
+        }
+    }
+}
+
 // sBookPath: book folder or CBZ file
 SBook LoadBook(const QString& sMangaDir, const QString& sBookPath, QStringList* pErrors)
 {
@@ -284,13 +316,12 @@ SBook LoadBook(const QString& sMangaDir, const QString& sBookPath, QStringList* 
         LoadArchiveContents(book, pErrors);
     }
     else {
-        for (const QString& sFile : SortedEntries(sBookPath, QDir::Files)) {
-            if (MangaLibrary::IsImageFile(sFile))
-                book.aPages.append(sFile);
-        }
+        CollectPages(sBookPath, {}, 0, book.aPages);
+        std::sort(book.aPages.begin(), book.aPages.end(), [](const QString& s1, const QString& s2) { return LogicalCollator().compare(s1, s2) < 0; });
     }
 
-    // ---- metadata.conf: read it, or create it for an unpacked book at the level <Manga>/<Author>/<Book>.
+    // ---- metadata.conf: read it, or create it for an unpacked book at the level <Manga>/<Author>/<Book>. Only if there
+    //      are images directly in the folder, so that a wrongly chosen Manga folder does not get files everywhere.
     //      Inside a CBZ it is only read (never created or updated); LoadArchiveContents has set book.sMetaPath.
     if (!bArchive) {
         const QString sMetaPath = sBookPath + QLatin1Char('/') + MangaLibrary::kMetaFileName;
@@ -298,7 +329,8 @@ SBook LoadBook(const QString& sMangaDir, const QString& sBookPath, QStringList* 
             book.sMetaPath = sMetaPath;
             UpdateChapterEntries(sMetaPath, pErrors);
         }
-        else if (QDir::cleanPath(QFileInfo(fiBook.path()).path()) == QDir::cleanPath(sMangaDir)) {
+        else if (QDir::cleanPath(QFileInfo(fiBook.path()).path()) == QDir::cleanPath(sMangaDir)
+                 && std::any_of(book.aPages.cbegin(), book.aPages.cend(), [](const QString& s) { return !s.contains(QLatin1Char('/')); })) {
             if (WriteText(sMetaPath, GenerateMeta(sAuthorFolderName, sBookFolderName, book.aPages)))
                 book.sMetaPath = sMetaPath;
             else if (pErrors)
@@ -411,6 +443,17 @@ QList<SBook> Load(const QString& sMangaDir, QStringList* pErrors)
     return aBooks;
 }
 
+bool AddMetaToUnpacked(const SBook& archive, const QString& sBookPath)
+{
+    const QString sMetaPath = sBookPath + QLatin1Char('/') + kMetaFileName;
+    if (QFileInfo::exists(sMetaPath))
+        return true;
+    if (!archive.sMetaPath.isEmpty())
+        return WriteText(sMetaPath, ReadText(archive.sMetaPath));
+    const QFileInfo fi(sBookPath);
+    return WriteText(sMetaPath, GenerateMeta(QFileInfo(fi.path()).fileName(), fi.fileName(), archive.aPages));
+}
+
 SBookMeta ReadMeta(const QString& sMetaPath)
 {
     SBookMeta meta;
@@ -445,7 +488,11 @@ SBookMeta ReadMeta(const QString& sMetaPath)
             nChapters = (bOk && n >= 0) ? n : -1;     // empty: no limit
         }
         else if (const QRegularExpressionMatch m = s_reChapter.match(sKey); m.hasMatch()) {
-            SChapter& ch = mapChapters[m.captured(1).toInt()];
+            const int nNumber = m.captured(1).toInt();
+            if (nNumber < 1)
+                continue;       // chapter numbers start at 1
+            SChapter& ch = mapChapters[nNumber];
+            ch.nNumber = nNumber;
             const QString sField = m.captured(2);
             if      (sField == QLatin1String("start"))      ch.sStart = sValue;
             else if (sField == QLatin1String("cover"))      ch.sCover = sValue;
@@ -469,6 +516,7 @@ bool IsImageFile(const QString& sFileName)
         QSet<QString> set;
         for (const QByteArray& ba : QImageReader::supportedImageFormats())
             set.insert(QString::fromLatin1(ba).toLower());
+        set.remove(QStringLiteral("pdf"));      // reported if the Qt PDF module is installed, but not a page image
         return set;
     }();
     return s_setExt.contains(QFileInfo(sFileName).suffix().toLower());

@@ -11,6 +11,7 @@
 #include <QLocale>
 #include <QSettings>
 #include <QStandardPaths>
+#include <QStyleHints>
 #include <QTimer>
 #include <QTranslator>
 
@@ -21,6 +22,10 @@ int main(int argc, char* argv[])
     QApplication::setApplicationVersion(QStringLiteral(MKMANGABROWSER_VERSION));
     QApplication::setDesktopFileName(QStringLiteral("mkMangaBrowser"));
     QApplication::setWindowIcon(QIcon(QStringLiteral(":/icons/mkMangaBrowser.svg")));
+
+    // Open context menus on release instead of on press (the default on Linux): otherwise the menu gets in the way
+    // of paging with the right mouse button held and the wheel (CBookGridView::wheelEvent)
+    QGuiApplication::styleHints()->setContextMenuTrigger(Qt::ContextMenuTrigger::Release);
 
     QTranslator translatorQt;
     if (translatorQt.load(QLocale::system(), QStringLiteral("qtbase"), QStringLiteral("_"),

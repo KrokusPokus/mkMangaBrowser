@@ -14,7 +14,7 @@ Books are unpacked folders of image files or CBZ archives.
 
 ```
 <Manga>/<Author>/<Author (Date) Title>/
-    000.jpg … NNN.jpg   pages (any image format Qt can read), naturally sorted
+    000.jpg … NNN.jpg   pages (any image format Qt can read, not PDF), naturally sorted
     metadata.conf       book metadata (UTF-8 without BOM)
 
 <Manga>/<Author>/<Author (Date) Title>.cbz
@@ -22,8 +22,9 @@ Books are unpacked folders of image files or CBZ archives.
 ```
 
 The metadata format is specified in [doc/MetadataFormat.md](doc/MetadataFormat.md).
-A book folder without `metadata.conf` gets a new one, generated from the folder names. After setting `chapters=N`, F5 adds empty entries for chapters 1..N and removes entries beyond N.
+A book folder with images but without `metadata.conf` gets a new one, generated from the folder names. After setting `chapters=N`, F5 adds empty entries for chapters 1..N and removes entries beyond N.
 A CBZ is only read: its `metadata.conf` (if any) is never created or changed. A chapter of a CBZ is opened with `mkImageViewer --entry <page>` at its start page; without mkImageViewer in `PATH` the CBZ opens as a whole.
+Pages may also be in subfolders of the book (up to three levels), as in a CBZ. In such a book folder, mkImageViewer only pages within the subfolder it was opened in.
 Folders and CBZ files whose name starts with `_` are ignored.
 
 ## Usage
@@ -53,7 +54,7 @@ View, window geometry and scroll position are stored in `~/.local/state/mkProjec
 
 ## Requirements
 
-- Qt ≥ 6.5 (Core, Gui, Widgets, LinguistTools), CMake ≥ 3.19 and a C++ compiler
+- Qt ≥ 6.8 (Core, Gui, Widgets, LinguistTools), CMake ≥ 3.19 and a C++ compiler
 - An image viewer registered as the default application for the page format, ideally mkImageViewer
 
 On Arch Linux:

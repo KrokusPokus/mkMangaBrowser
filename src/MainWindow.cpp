@@ -563,7 +563,7 @@ void CMainWindow::ShowBookMenu(int nBook, const QPoint& ptGlobal)
         const QString sPage = book.PagePath(ch.sStart);
         QString sTitle = ch.sTitle.isEmpty() ? ch.sTitleOrig : ch.sTitle;
         if (sTitle.isEmpty())
-            sTitle = tr("Chapter %1").arg(i + 1);
+            sTitle = tr("Chapter %1").arg(ch.nNumber);
         QAction* pAction = pChapters->addAction(QStringLiteral("%1\t%2").arg(sTitle, ch.sStart));
         pAction->setEnabled(!sPage.isEmpty());
         connect(pAction, &QAction::triggered, this, [this, nBook, sPage]() { OpenBook(nBook, sPage); });
@@ -670,6 +670,8 @@ void CMainWindow::ConvertBook(int nBook)
 
     QGuiApplication::setOverrideCursor(Qt::WaitCursor);
     const bool bOk = book.bArchive ? CbzArchive::Unpack(book.sBookPath, sTarget) : CbzArchive::Pack(book.sBookPath, sTarget);
+    if (bOk && book.bArchive)
+        MangaLibrary::AddMetaToUnpacked(book, sTarget);     // before the CBZ is gone
     const bool bTrashed = bOk && QFile::moveToTrash(book.sBookPath);
     QGuiApplication::restoreOverrideCursor();
 
