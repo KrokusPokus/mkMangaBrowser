@@ -1,6 +1,7 @@
 #include "CbzArchive.h"
 
-#include <QCollator>
+#include "MangaLibrary.h"
+
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
@@ -143,10 +144,7 @@ bool PackInto(const QString& sDir, const QString& sArchive)
         if (!CbzArchive::IsMacHelperFile(sFile))
             aFiles.append(sFile);
     }
-    QCollator collator;
-    collator.setNumericMode(true);
-    collator.setCaseSensitivity(Qt::CaseInsensitive);
-    std::sort(aFiles.begin(), aFiles.end(), [&](const QString& s1, const QString& s2) { return collator.compare(s1, s2) < 0; });
+    std::sort(aFiles.begin(), aFiles.end(), MangaLibrary::PagePathLess);
 
     // Level 0: stored, the images are compressed already
     ZipPtr zip(zip_open(QFile::encodeName(sArchive).constData(), 0, 'w'));

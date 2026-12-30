@@ -274,7 +274,7 @@ void LoadArchiveContents(SBook& book, QStringList* pErrors)
                  && (sMetaEntry.isEmpty() || sEntry.count(QLatin1Char('/')) < sMetaEntry.count(QLatin1Char('/'))))
             sMetaEntry = sEntry;
     }
-    std::sort(book.aPages.begin(), book.aPages.end(), [](const QString& s1, const QString& s2) { return LogicalCollator().compare(s1, s2) < 0; });
+    std::sort(book.aPages.begin(), book.aPages.end(), MangaLibrary::PagePathLess);
     if (!sMetaEntry.isEmpty())
         book.sMetaPath = book.sBookPath + QLatin1Char('/') + sMetaEntry;
 }
@@ -317,7 +317,7 @@ SBook LoadBook(const QString& sMangaDir, const QString& sBookPath, QStringList* 
     }
     else {
         CollectPages(sBookPath, {}, 0, book.aPages);
-        std::sort(book.aPages.begin(), book.aPages.end(), [](const QString& s1, const QString& s2) { return LogicalCollator().compare(s1, s2) < 0; });
+        std::sort(book.aPages.begin(), book.aPages.end(), MangaLibrary::PagePathLess);
     }
 
     // ---- metadata.conf: read it, or create it for an unpacked book at the level <Manga>/<Author>/<Book>. Only if there
@@ -525,6 +525,33 @@ bool IsImageFile(const QString& sFileName)
 int CompareLogical(const QString& s1, const QString& s2)
 {
     return LogicalCollator().compare(s1, s2);
+}
+
+bool PagePathLess(const QString& sPath, const QString& sOther)
+{
+    // Some Windows tools store "\" as separator
+    const auto findSeparator = [](const QString& s, qsizetype nFrom) {
+        while (nFrom < s.size() && s[nFrom] != QLatin1Char('/') && s[nFrom] != QLatin1Char('\\'))
+            ++nFrom;
+        return nFrom;
+    };
+    qsizetype nStart = 0, nOtherStart = 0;
+    for (;;) {
+        const qsizetype nEnd = findSeparator(sPath, nStart);
+        const qsizetype nOtherEnd = findSeparator(sOther, nOtherStart);
+        const bool bIsFile = nEnd == sPath.size();
+        const bool bOtherIsFile = nOtherEnd == sOther.size();
+        if (bIsFile != bOtherIsFile)
+            return bIsFile;    // the files of a folder precede its subfolders
+        const QString sName = sPath.mid(nStart, nEnd - nStart);
+        const QString sOtherName = sOther.mid(nOtherStart, nOtherEnd - nOtherStart);
+        if (bIsFile || sName != sOtherName) {
+            const int nByName = CompareLogical(sName, sOtherName);
+            return nByName != 0 ? nByName < 0 : sName < sOtherName;
+        }
+        nStart = nEnd + 1;
+        nOtherStart = nOtherEnd + 1;
+    }
 }
 
 } // namespace MangaLibrary

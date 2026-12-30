@@ -90,6 +90,10 @@ SBookMeta ReadMeta(const QString& sMetaPath);
 bool IsImageFile(const QString& sFileName);
 int CompareLogical(const QString& s1, const QString& s2);
 
+// Order of the pages of a book, folder by folder. Must match ArchivePathLess() in mkImageViewer (FileList.cpp), otherwise
+// the reader starts at a different page than the first one here.
+bool PagePathLess(const QString& sPath, const QString& sOther);
+
 } // namespace MangaLibrary
 
 #endif // MANGALIBRARY_H
