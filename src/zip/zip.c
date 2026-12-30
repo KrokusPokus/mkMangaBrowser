@@ -1547,7 +1547,7 @@ int zip_entry_isdir(struct zip_t *zip) {
   }
 
   entrylen = (mz_uint16)strlen(zip->entry.name);
-  return ISSLASH(zip->entry.name[entrylen - 1]);
+  return entrylen && ISSLASH(zip->entry.name[entrylen - 1]); // the name may be empty in damaged files
 }
 
 unsigned long long zip_entry_size(struct zip_t *zip) {
