@@ -87,7 +87,8 @@ bool AddMetaToUnpacked(const SBook& archive, const QString& sBookPath);
 // Reading position saved by mkImageViewer (~/.config/mkProjects/mkImageViewer_bookmarks.conf, only read here): the file to
 // open in order to continue there, or empty if there is no bookmark for the book. For a book folder this is the image
 // file (only images directly in the folder); for a CBZ it is the CBZ itself, mkImageViewer then goes to the bookmark.
-QString BookmarkPath(const SBook& book);
+// pPage: the page to display, i.e. the base name of the image (as in chN_start) or the page number in a CBZ
+QString BookmarkPath(const SBook& book, QString* pPage = nullptr);
 
 // Read only (for the info popup); sMetaPath may point into a CBZ
 SBookMeta ReadMeta(const QString& sMetaPath);

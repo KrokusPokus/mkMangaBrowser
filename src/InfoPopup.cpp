@@ -63,6 +63,9 @@ void CInfoPopup::SetInfo(const SBook& book, const SBookMeta& meta)
     addRow(tr("Type"), meta.sType);
     addRow(tr("Date"), meta.sDate.isEmpty() ? book.sDate : meta.sDate);
     addRow(tr("Pages"), book.aPages.isEmpty() ? QString() : QString::number(book.aPages.size()));
+    QString sBookmark;
+    MangaLibrary::BookmarkPath(book, &sBookmark);
+    addRow(tr("Bookmark"), sBookmark);
 
     if (!meta.aChapters.isEmpty()) {
         auto* pHeading = new QLabel(tr("Chapters:"), this);

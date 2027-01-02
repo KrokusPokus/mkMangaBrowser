@@ -53,11 +53,16 @@
     </message>
     <message>
         <location filename="../src/InfoPopup.cpp" line="68"/>
+        <source>Bookmark</source>
+        <translation>Lesezeichen</translation>
+    </message>
+    <message>
+        <location filename="../src/InfoPopup.cpp" line="71"/>
         <source>Chapters:</source>
         <translation>Kapitel:</translation>
     </message>
     <message>
-        <location filename="../src/InfoPopup.cpp" line="80"/>
+        <location filename="../src/InfoPopup.cpp" line="83"/>
         <source>Chapter %1</source>
         <translation>Kapitel %1</translation>
     </message>
@@ -200,87 +205,87 @@ Anderen Ordner wählen?</translation>
         <translation>Öffnen</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="560"/>
+        <location filename="../src/MainWindow.cpp" line="563"/>
         <source>Open at Bookmark</source>
         <translation>Öffnen bei Lesezeichen</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="565"/>
+        <location filename="../src/MainWindow.cpp" line="568"/>
         <source>Chapters</source>
         <translation>Kapitel</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="571"/>
+        <location filename="../src/MainWindow.cpp" line="574"/>
         <source>Chapter %1</source>
         <translation>Kapitel %1</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="582"/>
+        <location filename="../src/MainWindow.cpp" line="585"/>
         <source>Edit Info</source>
         <translation>Info bearbeiten</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="582"/>
+        <location filename="../src/MainWindow.cpp" line="585"/>
         <source>Edit %1</source>
         <translation>%1 bearbeiten</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="586"/>
+        <location filename="../src/MainWindow.cpp" line="589"/>
         <source>Open Folder</source>
         <translation>Ordner öffnen</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="590"/>
+        <location filename="../src/MainWindow.cpp" line="593"/>
         <source>Unpack to Folder</source>
         <translation>Zu Ordner entpacken</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="590"/>
+        <location filename="../src/MainWindow.cpp" line="593"/>
         <source>Pack to CBZ</source>
         <translation>Zu CBZ packen</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="610"/>
+        <location filename="../src/MainWindow.cpp" line="613"/>
         <source>No images found in
 	&quot;%1&quot;</source>
         <translation>Keine Bilder gefunden in
 	&quot;%1&quot;</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="685"/>
+        <location filename="../src/MainWindow.cpp" line="688"/>
         <source>Already exists:
 	&quot;%1&quot;</source>
         <translation>Existiert bereits:
 	&quot;%1&quot;</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="697"/>
+        <location filename="../src/MainWindow.cpp" line="700"/>
         <source>Could not unpack
 	&quot;%1&quot;</source>
         <translation>Entpacken fehlgeschlagen:
 	&quot;%1&quot;</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="697"/>
+        <location filename="../src/MainWindow.cpp" line="700"/>
         <source>Could not pack
 	&quot;%1&quot;</source>
         <translation>Packen fehlgeschlagen:
 	&quot;%1&quot;</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="702"/>
+        <location filename="../src/MainWindow.cpp" line="705"/>
         <source>Could not move to the trash:
 	&quot;%1&quot;</source>
         <translation>Konnte nicht in den Papierkorb verschoben werden:
 	&quot;%1&quot;</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="708"/>
+        <location filename="../src/MainWindow.cpp" line="711"/>
         <source>Hotkeys</source>
         <translation>Tastenkürzel</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="709"/>
+        <location filename="../src/MainWindow.cpp" line="712"/>
         <source>Ctrl+E	Edit the info file of the book under the mouse
 Ctrl+G	Search on Google
 Ctrl+L	Open the folder of the book under the mouse

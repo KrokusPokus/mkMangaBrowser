@@ -462,7 +462,7 @@ bool AddMetaToUnpacked(const SBook& archive, const QString& sBookPath)
     return WriteText(sMetaPath, GenerateMeta(QFileInfo(fi.path()).fileName(), fi.fileName(), archive.aPages));
 }
 
-QString BookmarkPath(const SBook& book)
+QString BookmarkPath(const SBook& book, QString* pPage)
 {
     const QString sFile = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
                           + QStringLiteral("/mkProjects/mkImageViewer_bookmarks.conf");
@@ -484,12 +484,20 @@ QString BookmarkPath(const SBook& book)
     // the page number (starting at 1) for a CBZ, the file name of the image for a folder
     if (book.bArchive) {
         bool bOk = false;
-        return sValue.toInt(&bOk) > 0 && bOk ? book.sBookPath : QString();
+        if (sValue.toInt(&bOk) <= 0 || !bOk)
+            return {};
+        if (pPage)
+            *pPage = sValue;
+        return book.sBookPath;
     }
     for (const QString& sPage : book.aPages) {
         if (BookmarkEscape(sPage) == sValue) {
             const QString sPath = book.sBookPath + QLatin1Char('/') + sPage;
-            return QFileInfo::exists(sPath) ? sPath : QString();
+            if (!QFileInfo::exists(sPath))
+                return {};
+            if (pPage)
+                *pPage = QFileInfo(sPage).completeBaseName();
+            return sPath;
         }
     }
     return {};

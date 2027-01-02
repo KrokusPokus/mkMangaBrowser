@@ -557,10 +557,13 @@ void CMainWindow::ShowBookMenu(int nBook, const QPoint& ptGlobal)
     connect(pOpen, &QAction::triggered, this, [this, nBook]() { OpenBook(nBook); });
     pOpen->setEnabled(!book.aPages.isEmpty());
 
-    QAction* pBookmark = menu.addAction(QIcon::fromTheme(QStringLiteral("bookmarks")), tr("Open at Bookmark"));
-    connect(pBookmark, &QAction::triggered, this, [this, nBook]() { OpenBookAtBookmark(nBook); });
-    pBookmark->setEnabled(!MangaLibrary::BookmarkPath(book).isEmpty());
-    menu.setDefaultAction(pBookmark->isEnabled() ? pBookmark : pOpen);
+    menu.setDefaultAction(pOpen);
+
+    if (!MangaLibrary::BookmarkPath(book).isEmpty()) {
+        QAction* pBookmark = menu.addAction(QIcon::fromTheme(QStringLiteral("bookmarks")), tr("Open at Bookmark"));
+        connect(pBookmark, &QAction::triggered, this, [this, nBook]() { OpenBookAtBookmark(nBook); });
+        menu.setDefaultAction(pBookmark);
+    }
 
     QMenu* pChapters = menu.addMenu(tr("Chapters"));
     for (int i = 0; i < book.meta.aChapters.size(); ++i) {
