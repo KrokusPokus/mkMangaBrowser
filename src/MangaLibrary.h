@@ -84,6 +84,11 @@ QList<SBook> Load(const QString& sMangaDir, QStringList* pErrors = nullptr);
 // for the CBZ (it may be in a subfolder there), otherwise a new one
 bool AddMetaToUnpacked(const SBook& archive, const QString& sBookPath);
 
+// Reading position saved by mkImageViewer (~/.config/mkProjects/mkImageViewer_bookmarks.conf, only read here): the file to
+// open in order to continue there, or empty if there is no bookmark for the book. For a book folder this is the image
+// file (only images directly in the folder); for a CBZ it is the CBZ itself, mkImageViewer then goes to the bookmark.
+QString BookmarkPath(const SBook& book);
+
 // Read only (for the info popup); sMetaPath may point into a CBZ
 SBookMeta ReadMeta(const QString& sMetaPath);
 

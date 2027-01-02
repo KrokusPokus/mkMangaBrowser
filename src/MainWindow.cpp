@@ -77,7 +77,7 @@ CMainWindow::CMainWindow(QSettings& settings, const CConfig& config, QWidget* pP
     UpdateWidgetStyles();
     qApp->installEventFilter(this);
 
-    connect(m_pView, &CBookGridView::OpenBookRequested, this, [this](int nBook) { OpenBook(nBook); });
+    connect(m_pView, &CBookGridView::OpenBookRequested, this, &CMainWindow::OpenBookAtBookmark);
     connect(m_pView, &CBookGridView::OpenChapterRequested, this, [this](int nBook, int nChapter) {
         // Open at the chapter's start page (not its title image); without one at the title image
         const SBook& book = m_aBooks.at(nBook);
@@ -552,10 +552,15 @@ void CMainWindow::ShowBookMenu(int nBook, const QPoint& ptGlobal)
     const SBook& book = m_aBooks.at(nBook);
     QMenu menu(this);
 
-    // ---- Open (first page) and chapters
+    // ---- Open (first page), bookmark (what a double-click does, if there is one) and chapters
     QAction* pOpen = menu.addAction(QIcon::fromTheme(QStringLiteral("document-open")), tr("Open"));
     connect(pOpen, &QAction::triggered, this, [this, nBook]() { OpenBook(nBook); });
     pOpen->setEnabled(!book.aPages.isEmpty());
+
+    QAction* pBookmark = menu.addAction(QIcon::fromTheme(QStringLiteral("bookmarks")), tr("Open at Bookmark"));
+    connect(pBookmark, &QAction::triggered, this, [this, nBook]() { OpenBookAtBookmark(nBook); });
+    pBookmark->setEnabled(!MangaLibrary::BookmarkPath(book).isEmpty());
+    menu.setDefaultAction(pBookmark->isEnabled() ? pBookmark : pOpen);
 
     QMenu* pChapters = menu.addMenu(tr("Chapters"));
     for (int i = 0; i < book.meta.aChapters.size(); ++i) {
@@ -606,8 +611,12 @@ void CMainWindow::OpenBook(int nBook, const QString& sPagePath)
         return;
     }
     if (book.bArchive) {
+        // mkImageViewer opens a CBZ at its bookmark, so the first page has to be requested explicitly if there is one
+        QString sPage = sPagePath;
+        if (sPage.isEmpty() && !MangaLibrary::BookmarkPath(book).isEmpty())
+            sPage = book.sBookPath + QLatin1Char('/') + book.aPages.first();
         QString sEntry;
-        if (!sPagePath.isEmpty() && CbzArchive::SplitPath(sPagePath, nullptr, &sEntry)) {
+        if (!sPage.isEmpty() && CbzArchive::SplitPath(sPage, nullptr, &sEntry)) {
             const QString sViewer = QStandardPaths::findExecutable(QStringLiteral("mkImageViewer"));
             if (!sViewer.isEmpty() && QProcess::startDetached(sViewer, { QStringLiteral("--entry"), sEntry, book.sBookPath }))
                 return;
@@ -616,6 +625,15 @@ void CMainWindow::OpenBook(int nBook, const QString& sPagePath)
         return;
     }
     OpenFile(sPagePath.isEmpty() ? book.sBookPath + QLatin1Char('/') + book.aPages.first() : sPagePath);
+}
+
+void CMainWindow::OpenBookAtBookmark(int nBook)
+{
+    const QString sPath = MangaLibrary::BookmarkPath(m_aBooks.at(nBook));
+    if (sPath.isEmpty())
+        OpenBook(nBook);
+    else
+        OpenFile(sPath);
 }
 
 void CMainWindow::OpenFile(const QString& sPath)

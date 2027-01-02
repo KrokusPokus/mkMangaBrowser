@@ -201,81 +201,86 @@ Anderen Ordner wählen?</translation>
     </message>
     <message>
         <location filename="../src/MainWindow.cpp" line="560"/>
+        <source>Open at Bookmark</source>
+        <translation>Öffnen bei Lesezeichen</translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="565"/>
         <source>Chapters</source>
         <translation>Kapitel</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="566"/>
+        <location filename="../src/MainWindow.cpp" line="571"/>
         <source>Chapter %1</source>
         <translation>Kapitel %1</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="577"/>
+        <location filename="../src/MainWindow.cpp" line="582"/>
         <source>Edit Info</source>
         <translation>Info bearbeiten</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="577"/>
+        <location filename="../src/MainWindow.cpp" line="582"/>
         <source>Edit %1</source>
         <translation>%1 bearbeiten</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="581"/>
+        <location filename="../src/MainWindow.cpp" line="586"/>
         <source>Open Folder</source>
         <translation>Ordner öffnen</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="585"/>
+        <location filename="../src/MainWindow.cpp" line="590"/>
         <source>Unpack to Folder</source>
         <translation>Zu Ordner entpacken</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="585"/>
+        <location filename="../src/MainWindow.cpp" line="590"/>
         <source>Pack to CBZ</source>
         <translation>Zu CBZ packen</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="605"/>
+        <location filename="../src/MainWindow.cpp" line="610"/>
         <source>No images found in
 	&quot;%1&quot;</source>
         <translation>Keine Bilder gefunden in
 	&quot;%1&quot;</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="667"/>
+        <location filename="../src/MainWindow.cpp" line="685"/>
         <source>Already exists:
 	&quot;%1&quot;</source>
         <translation>Existiert bereits:
 	&quot;%1&quot;</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="679"/>
+        <location filename="../src/MainWindow.cpp" line="697"/>
         <source>Could not unpack
 	&quot;%1&quot;</source>
         <translation>Entpacken fehlgeschlagen:
 	&quot;%1&quot;</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="679"/>
+        <location filename="../src/MainWindow.cpp" line="697"/>
         <source>Could not pack
 	&quot;%1&quot;</source>
         <translation>Packen fehlgeschlagen:
 	&quot;%1&quot;</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="684"/>
+        <location filename="../src/MainWindow.cpp" line="702"/>
         <source>Could not move to the trash:
 	&quot;%1&quot;</source>
         <translation>Konnte nicht in den Papierkorb verschoben werden:
 	&quot;%1&quot;</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="690"/>
+        <location filename="../src/MainWindow.cpp" line="708"/>
         <source>Hotkeys</source>
         <translation>Tastenkürzel</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="691"/>
+        <location filename="../src/MainWindow.cpp" line="709"/>
         <source>Ctrl+E	Edit the info file of the book under the mouse
 Ctrl+G	Search on Google
 Ctrl+L	Open the folder of the book under the mouse
@@ -303,17 +308,17 @@ Esc	Schließen</translation>
 <context>
     <name>QObject</name>
     <message>
-        <location filename="../src/MangaLibrary.cpp" line="246"/>
+        <location filename="../src/MangaLibrary.cpp" line="248"/>
         <source>Could not write file: &quot;%1&quot;</source>
         <translation>Datei konnte nicht geschrieben werden: &quot;%1&quot;</translation>
     </message>
     <message>
-        <location filename="../src/MangaLibrary.cpp" line="266"/>
+        <location filename="../src/MangaLibrary.cpp" line="268"/>
         <source>Could not read archive: &quot;%1&quot;</source>
         <translation>Archiv konnte nicht gelesen werden: &quot;%1&quot;</translation>
     </message>
     <message>
-        <location filename="../src/MangaLibrary.cpp" line="337"/>
+        <location filename="../src/MangaLibrary.cpp" line="339"/>
         <source>Could not create file: &quot;%1&quot;</source>
         <translation>Datei konnte nicht erstellt werden: &quot;%1&quot;</translation>
     </message>

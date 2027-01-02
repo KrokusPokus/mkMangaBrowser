@@ -48,6 +48,7 @@ private:
                        const std::function<void(EField)>& fnSelect, const std::function<bool(EField)>& fnEnabled = {});
 
     void OpenBook(int nBook, const QString& sPagePath = {});
+    void OpenBookAtBookmark(int nBook);     // without a bookmark: at the first page
     void OpenFile(const QString& sPath);
     void EditMeta(int nBook);
     void WebSearch(int nBook);

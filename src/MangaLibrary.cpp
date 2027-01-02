@@ -13,6 +13,8 @@
 #include <QRegularExpression>
 #include <QSaveFile>
 #include <QSet>
+#include <QSettings>
+#include <QStandardPaths>
 
 namespace {
 
@@ -357,6 +359,12 @@ SBook LoadBook(const QString& sMangaDir, const QString& sBookPath, QStringList* 
     return book;
 }
 
+// '[' and ']' are replaced in the bookmarks file, in keys and values. Must match BookmarkEscape() in mkImageViewer.
+QString BookmarkEscape(QString sText)
+{
+    return sText.replace(QLatin1Char('['), QLatin1Char('<')).replace(QLatin1Char(']'), QLatin1Char('>'));
+}
+
 } // namespace
 
 QString FieldKey(EField eField)
@@ -452,6 +460,39 @@ bool AddMetaToUnpacked(const SBook& archive, const QString& sBookPath)
         return WriteText(sMetaPath, ReadText(archive.sMetaPath));
     const QFileInfo fi(sBookPath);
     return WriteText(sMetaPath, GenerateMeta(QFileInfo(fi.path()).fileName(), fi.fileName(), archive.aPages));
+}
+
+QString BookmarkPath(const SBook& book)
+{
+    const QString sFile = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
+                          + QStringLiteral("/mkProjects/mkImageViewer_bookmarks.conf");
+    if (!QFileInfo::exists(sFile))
+        return {};
+
+    // Key: name of the folder or CBZ without language tag. Must match BookmarkKeyName() in mkImageViewer (MainWindow.cpp).
+    static const QRegularExpression s_reLangTag(QStringLiteral(R"(\s+\[(en|de|ch|ko)\]$)"), QRegularExpression::CaseInsensitiveOption);
+    const QFileInfo fiBook(book.sBookPath);
+    QString sKey = book.bArchive ? fiBook.completeBaseName() : fiBook.fileName();
+    sKey = BookmarkEscape(sKey.remove(s_reLangTag));
+
+    const QSettings bookmarks(sFile, QSettings::IniFormat);
+    const QString sValue = BookmarkEscape(bookmarks.value(QStringLiteral("Bookmarks/") + sKey).toString());
+    if (sValue.isEmpty())
+        return {};
+
+    // A folder and a CBZ of the same name share the key, but the value shows which one is meant:
+    // the page number (starting at 1) for a CBZ, the file name of the image for a folder
+    if (book.bArchive) {
+        bool bOk = false;
+        return sValue.toInt(&bOk) > 0 && bOk ? book.sBookPath : QString();
+    }
+    for (const QString& sPage : book.aPages) {
+        if (BookmarkEscape(sPage) == sValue) {
+            const QString sPath = book.sBookPath + QLatin1Char('/') + sPage;
+            return QFileInfo::exists(sPath) ? sPath : QString();
+        }
+    }
+    return {};
 }
 
 SBookMeta ReadMeta(const QString& sMetaPath)
